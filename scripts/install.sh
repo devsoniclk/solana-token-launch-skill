@@ -148,11 +148,6 @@ else
   "version": "1.0.0",
   "description": "Solana AI Kit skill for launching SPL tokens with best-practice tokenomics",
   "private": true,
-  "scripts": {
-    "simulate": "node scripts/simulate.js",
-    "review": "node scripts/review.js",
-    "lint:tokenomics": "node scripts/validate-tokenomics.js"
-  },
   "dependencies": {
     "@solana/web3.js": "^1.95.0",
     "@solana/spl-token": "^0.4.0",
@@ -188,12 +183,33 @@ if [ "$CLUSTER" = "unknown" ] || [ "$KEYPAIR" = "unknown" ]; then
 fi
 
 # ─── Create keypair if none exists ────────────────────────────────────────────
-if [ ! -f "${KEYPAIR:-/dev/null}" ] 2>/dev/null; then
-    warn "No keypair found. Generating a new devnet keypair..."
-    solana-keygen new --no-bip39-passphrase --outfile ~/.config/solana/id.json 2>/dev/null || true
-    solana config set --keypair ~/.config/solana/id.json 2>/dev/null || true
-    success "New keypair generated at ~/.config/solana/id.json"
-    warn "Fund this wallet: solana airdrop 2 --url devnet"
+# Use the keypair path the Solana CLI is configured with. Never overwrite an
+# existing file, and only report success when solana-keygen succeeded.
+DEFAULT_KEYPAIR="$HOME/.config/solana/id.json"
+if [ -z "$KEYPAIR" ] || [ "$KEYPAIR" = "unknown" ]; then
+    TARGET_KEYPAIR="$DEFAULT_KEYPAIR"
+else
+    TARGET_KEYPAIR="${KEYPAIR/#\~/$HOME}"
+fi
+
+if [ -f "$TARGET_KEYPAIR" ]; then
+    success "Keypair found at $TARGET_KEYPAIR"
+elif ! command -v solana-keygen &>/dev/null; then
+    warn "No keypair at $TARGET_KEYPAIR and solana-keygen is not installed."
+else
+    warn "No keypair found. Generating a new devnet keypair at $TARGET_KEYPAIR..."
+    mkdir -p "$(dirname "$TARGET_KEYPAIR")"
+    if solana-keygen new --no-bip39-passphrase --outfile "$TARGET_KEYPAIR"; then
+        if [ "$TARGET_KEYPAIR" != "$KEYPAIR" ]; then
+            solana config set --keypair "$TARGET_KEYPAIR" >/dev/null || \
+                warn "Could not point the Solana CLI at $TARGET_KEYPAIR. Run: solana config set --keypair $TARGET_KEYPAIR"
+        fi
+        success "New keypair generated at $TARGET_KEYPAIR"
+        warn "Fund this wallet: solana airdrop 2 --url devnet"
+    else
+        error "Could not generate a keypair at $TARGET_KEYPAIR."
+        warn "Create one yourself: solana-keygen new --outfile $TARGET_KEYPAIR"
+    fi
 fi
 
 # ─── Summary ─────────────────────────────────────────────────────────────────
