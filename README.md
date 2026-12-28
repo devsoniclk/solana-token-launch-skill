@@ -16,7 +16,7 @@ flowchart LR
     end
 
     Bundler --> LaunchCore
-    LaunchCore --> Live["Live Token On-Chain (Zero Sniping Risk)"]
+    LaunchCore --> Live["Potential on-chain launch (manual approval; risks remain)"]
 ```
 
 ---
@@ -79,7 +79,9 @@ The installer will:
 1. Check for Solana CLI, Anchor, Node.js, npm, and Rust
 2. Install npm dependencies (`@solana/web3.js`, `@solana/spl-token`, `@metaplex-foundation/mpl-token-metadata`)
 3. Verify Solana configuration
-4. Generate a devnet keypair if none exists
+4. Report whether a configured keypair file exists, without opening or creating it
+
+The installer does not create signing credentials, switch clusters, or submit transactions. A keypair is not tied to a particular network. For any testing, configure a dedicated test wallet yourself and verify the selected cluster before proceeding. A bundled transaction does not guarantee protection from sniping, ordering risk, loss, or failed execution.
 
 ### Manual Install
 

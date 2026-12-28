@@ -179,38 +179,23 @@ info "  Cluster: $CLUSTER"
 info "  Keypair: $KEYPAIR"
 
 if [ "$CLUSTER" = "unknown" ] || [ "$KEYPAIR" = "unknown" ]; then
-    warn "Solana CLI not fully configured. Run: solana config set --url mainnet-beta"
+    warn "Solana CLI not fully configured. Review the intended cluster and keypair explicitly before any transaction."
 fi
 
-# ─── Create keypair if none exists ────────────────────────────────────────────
-# Use the keypair path the Solana CLI is configured with. Never overwrite an
-# existing file, and only report success when solana-keygen succeeded.
-DEFAULT_KEYPAIR="$HOME/.config/solana/id.json"
+# ─── Report wallet configuration without modifying it ─────────────────────
+# A Solana keypair is not bound to a cluster. An installer must not create
+# signing credentials or switch the user's active configuration.
 if [ -z "$KEYPAIR" ] || [ "$KEYPAIR" = "unknown" ]; then
-    TARGET_KEYPAIR="$DEFAULT_KEYPAIR"
+    warn "No configured keypair detected. Configure a dedicated test wallet manually if needed."
 else
     TARGET_KEYPAIR="${KEYPAIR/#\~/$HOME}"
-fi
-
-if [ -f "$TARGET_KEYPAIR" ]; then
-    success "Keypair found at $TARGET_KEYPAIR"
-elif ! command -v solana-keygen &>/dev/null; then
-    warn "No keypair at $TARGET_KEYPAIR and solana-keygen is not installed."
-else
-    warn "No keypair found. Generating a new devnet keypair at $TARGET_KEYPAIR..."
-    mkdir -p "$(dirname "$TARGET_KEYPAIR")"
-    if solana-keygen new --no-bip39-passphrase --outfile "$TARGET_KEYPAIR"; then
-        if [ "$TARGET_KEYPAIR" != "$KEYPAIR" ]; then
-            solana config set --keypair "$TARGET_KEYPAIR" >/dev/null || \
-                warn "Could not point the Solana CLI at $TARGET_KEYPAIR. Run: solana config set --keypair $TARGET_KEYPAIR"
-        fi
-        success "New keypair generated at $TARGET_KEYPAIR"
-        warn "Fund this wallet: solana airdrop 2 --url devnet"
+    if [ -f "$TARGET_KEYPAIR" ]; then
+        success "Configured keypair file exists (not opened)"
     else
-        error "Could not generate a keypair at $TARGET_KEYPAIR."
-        warn "Create one yourself: solana-keygen new --outfile $TARGET_KEYPAIR"
+        warn "Configured keypair file is missing. No keypair was created."
     fi
 fi
+info "Installer does not create signing keys, change the cluster, or submit transactions."
 
 # ─── Summary ─────────────────────────────────────────────────────────────────
 echo ""
