@@ -1,6 +1,6 @@
 # Token Safety Rules
 
-These are **hard constraints** — mandatory rules that must never be violated during any token operation. The skill will refuse to proceed if any of these rules are broken.
+These are **mandatory safety requirements** for the workflow. BLOCK and WARN examples describe intended assistant behavior; this Markdown file does not implement or guarantee a runtime transaction policy. Independently verify each applicable requirement before approving any operation. If a check cannot be verified, stop rather than presume it passed.
 
 ---
 
@@ -301,6 +301,6 @@ BLOCK if: error code is not explicitly understood and documented
 | 11 | No misleading claims | HIGH | ❌ Never |
 | 12 | Simulation errors are fatal | HIGH | ❌ Never |
 
-**CRITICAL rules (1–4) can NEVER be overridden.** The skill will halt if any are violated.
+**Rules marked Never in the table (1–4, 8, 10–12) cannot be overridden.** An unmet requirement is a stop condition.
 
-**HIGH rules (5–12) can only be overridden with explicit written justification** acknowledging the risk, signed off by the project lead.
+Only rules explicitly marked With justification (5–7, 9) permit a documented exception. An exception requires written acknowledgment of the risk and project lead approval; it does not waive any other applicable safety requirement.

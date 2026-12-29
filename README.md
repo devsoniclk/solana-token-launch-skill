@@ -1,6 +1,6 @@
 # Solana Token Launch Skill
 
-A comprehensive Claude Code skill for designing, simulating, reviewing, and launching SPL tokens on Solana with production-grade tokenomics and safety guardrails.
+A Claude Code skill with planning, simulation and review guidance for SPL token projects. The Markdown rules are instructions for the assistant, not independently enforced transaction controls. Do not treat this skill as a security audit or evidence of production readiness.
 
 
 ## ⚡ Solana Token Launch Pipeline
@@ -47,7 +47,7 @@ The skill provides:
 | **Launch Readiness** | Agent | Pre-flight checklist: technical, liquidity, vesting, operational, risk → GO/NO-GO |
 | **Design Token** | Command | Interactive guided workflow for designing tokenomics from scratch |
 | **Simulate Launch** | Command | Monte Carlo simulations of launch scenarios with price/circulation modeling |
-| **Token Safety Rules** | Rules | 12 hard constraints that are never violated (key safety, LP lock, authority revocation, etc.) |
+| **Token Safety Rules** | Rules | 12 documented safety requirements (key safety, LP lock, authority revocation, etc.) |
 | **Examples** | Examples | Complete walkthroughs for memecoin and utility token launches |
 | **Templates** | Templates | Fill-in tokenomics allocation tables |
 
