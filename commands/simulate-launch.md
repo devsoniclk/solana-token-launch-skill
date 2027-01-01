@@ -219,9 +219,11 @@ Based on simulation results:
 ## Methodology Notes
 
 ### Assumptions
+These are hypothetical stress-test inputs, not measured probabilities or forecasts. Scenario weights, percentiles and risk metrics are conditional on the model and its inputs; passing a benchmark cannot establish launch readiness or authorize a transaction.
+
 - All simulations assume rational market with some behavioral noise
-- Sell pressure coefficients calibrated against historical Solana token launches (JTO, JUP, PYTH, W, BONK, WEN)
-- Correlation with SOL price: 0.6 (tokens tend to follow SOL direction)
+- Sell pressure coefficients are illustrative assumptions unless supported by a reproducible calibration
+- Assumed correlation with SOL price: 0.6 (illustrative, not a measured estimate)
 - Gas fees are negligible (Solana)
 - No MEV rebalancing modeled (conservative assumption)
 
@@ -230,11 +232,7 @@ Based on simulation results:
 - Social virality is stochastic and not predictable
 - Regulatory changes not modeled
 - Assumes DEX liquidity remains functional
-- Historical calibration may not predict future behavior
+- Even a documented historical calibration cannot establish future performance
 
-### Calibration Data
-Modeled against observed patterns from:
-- JTO launch (Dec 2023): 117% first-day rally, -45% correction, recovery in 60 days
-- JUP launch (Jan 2024): 300%+ first-week rally, significant volatility
-- W launch (Apr 2024): Moderate initial performance, gradual decline
-- PYTH launch (Nov 2023): Steady growth with governance catalysts
+### Evidence and reproducibility
+Record the model version, random seed (when supported), scenario weights, and parameter assumptions with each report. If empirical calibration is used, identify the dated data source, sample period, selection method and uncertainty; otherwise label every result hypothetical. Do not report a simulated outcome as observed market performance.
