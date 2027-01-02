@@ -175,8 +175,18 @@ info "Checking Solana configuration..."
 CLUSTER=$(solana config get 2>/dev/null | grep "RPC URL" | awk '{print $NF}' || echo "unknown")
 KEYPAIR=$(solana config get 2>/dev/null | grep "Keypair Path" | awk '{print $NF}' || echo "unknown")
 
-info "  Cluster: $CLUSTER"
-info "  Keypair: $KEYPAIR"
+# RPC URLs can embed credentials and keypair paths can reveal local details.
+# Report configuration presence, not the raw values.
+if [ -n "$CLUSTER" ] && [ "$CLUSTER" != "unknown" ]; then
+    info "  RPC endpoint: configured (value hidden)"
+else
+    warn "  RPC endpoint: unavailable"
+fi
+if [ -n "$KEYPAIR" ] && [ "$KEYPAIR" != "unknown" ]; then
+    info "  Keypair path: configured (value hidden)"
+else
+    warn "  Keypair path: unavailable"
+fi
 
 if [ "$CLUSTER" = "unknown" ] || [ "$KEYPAIR" = "unknown" ]; then
     warn "Solana CLI not fully configured. Review the intended cluster and keypair explicitly before any transaction."

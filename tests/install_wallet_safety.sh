@@ -14,7 +14,7 @@ cat > "$WORK/bin/solana" <<'EOF'
 #!/usr/bin/env bash
 case "${1:-} ${2:-}" in
     "--version ") echo "solana 2.0.0" ;;
-    "config get") printf 'RPC URL: https://example.invalid\nKeypair Path: %s\n' "$TEST_KEYPAIR" ;;
+    "config get") printf 'RPC URL: https://example.invalid/?token=synthetic-config-marker\nKeypair Path: %s\n' "$TEST_KEYPAIR" ;;
     *) printf 'solana %s\n' "$*" >> "$STUB_LOG"; exit 99 ;;
 esac
 EOF
@@ -45,10 +45,14 @@ bash "$WORK/project/scripts/install.sh" > "$WORK/run.log"
 test ! -e "$TEST_KEYPAIR"
 test ! -e "$STUB_LOG"
 grep -q 'No keypair was created' "$WORK/run.log"
+! grep -Fq 'synthetic-config-marker' "$WORK/run.log" || exit 1
+! grep -Fq "$TEST_KEYPAIR" "$WORK/run.log" || exit 1
 
 printf 'sentinel not a signing key\n' > "$TEST_KEYPAIR"
 bash "$WORK/project/scripts/install.sh" > "$WORK/run-existing.log"
 grep -q 'Configured keypair file exists' "$WORK/run-existing.log"
+! grep -Fq 'synthetic-config-marker' "$WORK/run-existing.log" || exit 1
+! grep -Fq "$TEST_KEYPAIR" "$WORK/run-existing.log" || exit 1
 test "$(cat "$TEST_KEYPAIR")" = 'sentinel not a signing key'
 test ! -e "$STUB_LOG"
 echo "PASS: missing and existing configured keypairs are left untouched (offline stubs)"
